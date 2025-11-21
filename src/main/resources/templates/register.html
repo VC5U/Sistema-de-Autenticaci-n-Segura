@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Sistema de Autenticación</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .auth-container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .icon-option {
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 10px;
+            border: 2px solid transparent;
+            border-radius: 5px;
+            margin: 5px;
+            display: inline-block;
+        }
+        .icon-option.selected {
+            border-color: #007bff;
+            background-color: #e7f3ff;
+        }
+        .icon-option:hover {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="auth-container">
+            <h2 class="text-center mb-4">Registro de Usuario</h2>
+            
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+            
+            <form th:action="@{/auth/register}" method="post" th:object="${userRegistration}">
+                <!-- Información Básica -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="username" class="form-label">Usuario:</label>
+                        <input type="text" class="form-control" id="username" th:field="*{username}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">Email:</label>
+                        <input type="email" class="form-control" id="email" th:field="*{email}" required>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="password" class="form-label">Contraseña:</label>
+                        <input type="password" class="form-control" id="password" th:field="*{password}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="confirmPassword" class="form-label">Confirmar Contraseña:</label>
+                        <input type="password" class="form-control" id="confirmPassword" th:field="*{confirmPassword}" required>
+                    </div>
+                </div>
+                
+                <!-- Selección de Ícono -->
+                <div class="mb-3">
+                    <label class="form-label">Selecciona tu ícono de seguridad:</label>
+                    <div class="text-center" id="iconsContainer">
+                        <span th:each="icon : ${availableIcons}" 
+                              class="icon-option" 
+                              th:data-icon="${icon}"
+                              th:onclick="selectIcon(this.getAttribute('data-icon'))" 
+                              th:text="${icon}"></span>
+                    </div>
+                    <input type="hidden" th:field="*{selectedIcon}" id="selectedIcon" required>
+                    <div class="text-center mt-2">
+                        Ícono seleccionado: <span id="iconPreview" class="fw-bold">Ninguno</span>
+                    </div>
+                </div>
+                
+                <!-- Preguntas de Seguridad -->
+                <div class="mb-3">
+                    <h5>Preguntas de Seguridad</h5>
+                    
+                    <!-- Pregunta 1 -->
+                    <div class="mb-3">
+                        <label class="form-label">Pregunta 1:</label>
+                        <select class="form-select" th:field="*{securityQuestions[0].question}" required>
+                            <option value="">Selecciona una pregunta</option>
+                            <option value="¿Cuál es el nombre de tu primera mascota?">¿Cuál es el nombre de tu primera mascota?</option>
+                            <option value="¿En qué ciudad naciste?">¿En qué ciudad naciste?</option>
+                            <option value="¿Cuál es tu color favorito?">¿Cuál es tu color favorito?</option>
+                        </select>
+                        <input type="text" class="form-control mt-2" th:field="*{securityQuestions[0].answer}" placeholder="Respuesta" required>
+                    </div>
+                    
+                    <!-- Pregunta 2 -->
+                    <div class="mb-3">
+                        <label class="form-label">Pregunta 2:</label>
+                        <select class="form-select" th:field="*{securityQuestions[1].question}" required>
+                            <option value="">Selecciona una pregunta</option>
+                            <option value="¿Cómo se llamaba tu mejor amigo/a de la infancia?">¿Cómo se llamaba tu mejor amigo/a de la infancia?</option>
+                            <option value="¿Cuál es el nombre de tu profesor favorito?">¿Cuál es el nombre de tu profesor favorito?</option>
+                            <option value="¿Cuál es tu comida favorita?">¿Cuál es tu comida favorita?</option>
+                        </select>
+                        <input type="text" class="form-control mt-2" th:field="*{securityQuestions[1].answer}" placeholder="Respuesta" required>
+                    </div>
+                    
+                    <!-- Pregunta 3 -->
+                    <div class="mb-3">
+                        <label class="form-label">Pregunta 3:</label>
+                        <select class="form-select" th:field="*{securityQuestions[2].question}" required>
+                            <option value="">Selecciona una pregunta</option>
+                            <option value="¿Cuál es tu película favorita?">¿Cuál es tu película favorita?</option>
+                            <option value="¿Qué instrumento musical tocas?">¿Qué instrumento musical tocas?</option>
+                            <option value="¿Nombre de tu equipo de fútbol favorito?">¿Nombre de tu equipo de fútbol favorito?</option>
+                        </select>
+                        <input type="text" class="form-control mt-2" th:field="*{securityQuestions[2].answer}" placeholder="Respuesta" required>
+                    </div>
+                    
+                    <!-- Pregunta 4 -->
+                    <div class="mb-3">
+                        <label class="form-label">Pregunta 4:</label>
+                        <select class="form-select" th:field="*{securityQuestions[3].question}" required>
+                            <option value="">Selecciona una pregunta</option>
+                            <option value="¿Marca de tu primer auto?">¿Marca de tu primer auto?</option>
+                            <option value="¿Nombre de tu serie favorita?">¿Nombre de tu serie favorita?</option>
+                            <option value="¿Lugar de vacaciones soñado?">¿Lugar de vacaciones soñado?</option>
+                        </select>
+                        <input type="text" class="form-control mt-2" th:field="*{securityQuestions[3].answer}" placeholder="Respuesta" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100">Registrarse</button>
+            </form>
+            
+            <div class="text-center mt-3">
+                <a th:href="@{/auth/login}">¿Ya tienes cuenta? Inicia sesión aquí</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectIcon(icon) {
+            document.getElementById('selectedIcon').value = icon;
+            document.getElementById('iconPreview').textContent = icon;
+            
+            // Remover selección anterior
+            document.querySelectorAll('.icon-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Agregar selección actual
+            event.target.classList.add('selected');
+        }
+        
+        // Seleccionar primer ícono por defecto
+        document.addEventListener('DOMContentLoaded', function() {
+            const firstIcon = document.querySelector('.icon-option');
+            if (firstIcon) {
+                selectIcon(firstIcon.getAttribute('data-icon'));
+            }
+        });
+    </script>
+</body>
+</html>
